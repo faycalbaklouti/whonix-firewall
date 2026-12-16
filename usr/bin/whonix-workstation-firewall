@@ -393,7 +393,9 @@ nft_output() {
     if [ "${firewall_allow_udp}" = "true" ]; then
       true "Allowing UDP."
     else
-      ${nftables_cmd} add rule inet filter output ip protocol != tcp counter reject
+      ## Accept ICMPv6 neighbor discovery, which IPv6 needs to reach the gateway.
+      ${nftables_cmd} add rule inet filter output icmpv6 type "{ nd-router-solicit, nd-neighbor-solicit, nd-neighbor-advert }" counter accept
+      ${nftables_cmd} add rule inet filter output meta l4proto != tcp counter reject
     fi
 
     if [ "${firewall_mode_detected}" = "timesync-fail-closed" ]; then

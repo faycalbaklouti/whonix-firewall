@@ -35,6 +35,7 @@ add rule inet filter output ip daddr 10.152.152.10 udp dport 53 counter accept
 add rule inet filter output ip6 daddr fd19:c33d:88bc::10 udp dport 53 counter accept
 add rule inet filter output ip daddr 10.152.152.10 udp dport 53 counter accept
 add rule inet filter output ip6 daddr fd19:c33d:88bc::10 udp dport 53 counter accept
-add rule inet filter output ip protocol != tcp counter reject
+add rule inet filter output icmpv6 type { nd-router-solicit, nd-neighbor-solicit, nd-neighbor-advert } counter accept
+add rule inet filter output meta l4proto != tcp counter reject
 add rule inet filter output counter accept
 add rule inet filter output counter reject

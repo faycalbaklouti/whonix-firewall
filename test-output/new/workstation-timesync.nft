@@ -73,7 +73,8 @@ add rule inet filter output ip6 daddr ::1 tcp dport 9125 counter reject
 add rule inet filter output ip daddr 127.0.0.1 tcp dport 9150 counter reject
 add rule inet filter output ip6 daddr ::1 tcp dport 9150 counter reject
 add rule inet filter output oifname lo counter accept
-add rule inet filter output ip protocol != tcp counter reject
+add rule inet filter output icmpv6 type { nd-router-solicit, nd-neighbor-solicit, nd-neighbor-advert } counter accept
+add rule inet filter output meta l4proto != tcp counter reject
 add rule inet filter output skuid 107 ip daddr 127.0.0.1 counter accept
 add rule inet filter output skuid 107 ip6 daddr ::1 counter accept
 add rule inet filter output skuid 107 ip daddr 10.152.152.10 counter accept
