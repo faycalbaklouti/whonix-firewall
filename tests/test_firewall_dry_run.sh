@@ -353,8 +353,17 @@ test_workstation_default() {
   assert_contains "workstation-default" "${f}" "ct state established counter accept"
   ## DNS to gateway.
   assert_contains "workstation-default" "${f}" "udp dport 53 counter accept"
-  ## Non-TCP reject.
-  assert_contains "workstation-default" "${f}" "add rule inet filter output \(ip protocol\|meta l4proto\) != tcp counter reject"
+  ## ICMPv6 ND accept, then the non-TCP reject for IPv4 and IPv6, then the
+  ## full mode accept.
+  local nd_accept
+  local next_rules
+  nd_accept="add rule inet filter output icmpv6 type { nd-router-solicit, nd-neighbor-solicit, nd-neighbor-advert } counter accept"
+  next_rules="$(grep --fixed-strings --after-context=2 -- "${nd_accept}" "${f}")" || true
+  if [ "${next_rules}" = "${nd_accept}"$'\nadd rule inet filter output meta l4proto != tcp counter reject\nadd rule inet filter output counter accept' ]; then
+    pass "workstation-default: ND accept, non-TCP reject, accept in order"
+  else
+    fail "workstation-default: ND accept, non-TCP reject, accept not in order"
+  fi
   ## Accept all in full mode.
   assert_contains "workstation-default" "${f}" "counter accept"
   ## Final reject.
